@@ -91,3 +91,26 @@
 .hint code {
   font-size: 12px;
 }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--denim);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.action:focus-visible {
+  outline: 3px solid var(--stitch);
+  outline-offset: 2px;
+}

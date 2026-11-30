@@ -1,0 +1,128 @@
+/* 로그인 뒤 화면들이 함께 쓰는 기본 배치 (약관, 온보딩, 마이) */
+.main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px var(--gutter) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 120px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  border-top: 1px solid var(--line);
+}
+
+.checkAll,
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.checkAll {
+  font-weight: 700;
+}
+
+.checkAll input,
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--denim);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 14px;
+}
+
+.primary,
+.secondary {
+  min-height: 52px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.primary {
+  border: 0;
+  background: var(--denim);
+  color: #ffffff;
+}
+
+.primary:disabled {
+  background: #c9d3df;
+  color: #3a4555;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1.5px solid var(--denim);
+  background: var(--surface);
+  color: var(--denim);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.check input:focus-visible,
+.checkAll input:focus-visible {
+  outline: 3px solid var(--stitch);
+  outline-offset: 2px;
+}
+
+.label {
+  color: var(--muted);
+}

@@ -4,7 +4,7 @@
 
 오늘 날씨와 내 옷장을 근거로 입을 옷을 골라 주는 대화형 AI 스타일리스트입니다. 같은 기온에도 사람마다 느끼는 추위가 다르다는 점에서 출발해, 착용 피드백으로 개인의 체감 온도를 배우고 추천 이유를 숫자로 설명합니다.
 
-**상태: 개발 중 (4 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
+**상태: 개발 중 (5 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
 
 ## 주요 기능 (계획)
 
@@ -55,6 +55,19 @@ npm run dev                          # http://localhost:3000
 ```
 
 첫 화면의 '연결 상태'에서 프론트엔드, 백엔드, DB가 모두 초록색이면 준비가 끝난 것입니다.
+
+### 로그인 (카카오·구글)
+
+`backend/.env`의 로그인 키가 비어 있으면 로컬에서는 **개발용 가짜 로그인**으로 동작합니다(버튼을 누르면 '테스트 카카오 1' 같은 사용자로 바로 로그인). 실제 카카오·구글 로그인을 쓰려면 각 개발자 콘솔에서 앱을 등록하고 키를 `.env`에 넣습니다.
+
+| 항목 | 카카오 (Kakao Developers) | 구글 (Google Cloud Console) |
+| --- | --- | --- |
+| 서비스 주소 | `http://localhost:3000` | `http://localhost:3000` |
+| Redirect URI | `http://localhost:3000/api/auth/kakao/callback` | `http://localhost:3000/api/auth/google/callback` |
+| 받는 정보 | 닉네임 | `openid profile` (이메일은 받지 않음) |
+| `.env`에 넣을 값 | `KAKAO_CLIENT_ID`(REST API 키), `KAKAO_CLIENT_SECRET` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+
+세션은 HttpOnly 쿠키(`fc_session`, 30일)이고 DB에는 토큰의 SHA-256 해시만 저장합니다. 상태를 바꾸는 요청은 Origin 헤더를 검사합니다.
 
 | 명령 | 하는 일 |
 | --- | --- |

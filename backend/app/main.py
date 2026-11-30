@@ -1,24 +1,45 @@
 """FitCast AI 백엔드 (FastAPI).
 
 계약(요청·응답 형식)은 backend/contract에 있고, 구현은 일차마다 이 앱에 옮겨 온다.
-4일차: 상태 확인(GET /api/health)만 구현한다.
+- 4일차: 상태 확인 (GET /api/health)
+- 5일차: 소셜 로그인·세션·로그아웃, 내 정보, 약관 동의
 """
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from contract.app import API_VERSION
 from contract.schemas import Health
 
-from . import db
+from . import db, errors
+from .auth.routes import dev_router
+from .auth.routes import router as auth_router
+from .config import get_settings
+from .users.routes import router as me_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.open_pool()
+    yield
+    db.close_pool()
+
 
 app = FastAPI(
     title="FitCast AI API",
     version=API_VERSION,
     description="날씨와 내 옷장을 근거로 코디를 추천하는 AI 스타일리스트. 계약 전체는 docs/api/openapi.yaml.",
+    lifespan=lifespan,
 )
 
 # CORS는 쓰지 않는다: 브라우저는 프론트엔드와 같은 도메인의 /api로 요청하고 Next.js가 백엔드로 넘긴다
-# (API 명세서 v1.1 공통 규칙).
+# (API 명세서 v1.1 공통 규칙). 상태를 바꾸는 요청은 Origin 헤더를 검사한다 (app/auth/deps.py).
+errors.install(app)
+app.include_router(auth_router)
+app.include_router(me_router)
+if get_settings().is_dev:
+    app.include_router(dev_router())
 
 
 @app.get("/api/health", response_model=Health, tags=["운영"], summary="상태 확인")
