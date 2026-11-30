@@ -1,0 +1,41 @@
+# ── 비밀 값: 절대 커밋하지 않는다 ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ── Node / Next.js (frontend/.gitignore에도 있음) ──
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# ── 데이터: 사진 원본·생성 그림은 저장소에 넣지 않는다 (data/README.md 참고) ──
+data/raw/
+data/photos/
+data/generated/
+*.safetensors
+*.ckpt
+
+# ── 작업 보관 폴더 (사용자 규칙: 수정 전 원본은 original, 삭제는 trash) ──
+original/
+trash/
+
+# ── 기타 ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

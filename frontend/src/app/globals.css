@@ -1,0 +1,46 @@
+/* 디자인 토큰: 화면 설계서 v1.0 (docs/wireframe/wf/wf.css :root)과 같은 값 */
+:root {
+  --ink: #18212e;
+  --muted: #5a6472;
+  --paper: #f4f5f7;
+  --surface: #ffffff;
+  --line: #dde2e8;
+  --denim: #2d4a9b;
+  --denim-soft: #e8edf8;
+  --stitch: #c9962e;
+  --warn: #b3261e;
+  --warn-soft: #fcedeb;
+  --ok: #1e6b45;
+  --ok-soft: #e6f3ec;
+
+  --radius: 16px;
+  --gutter: 20px;
+  --tap: 44px;
+
+  /* Pretendard(OFL)는 5일차 이후 next/font/local로 넣는다. 지금은 설치된 글꼴을 쓴다. */
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

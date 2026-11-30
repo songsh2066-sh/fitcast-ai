@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import styles from "./page.module.css";
+
+type Health = { status: "ok" | "degraded"; version: string; db: "ok" | "error" };
+type State = { kind: "loading" } | { kind: "done"; health: Health } | { kind: "down" };
+
+export function HealthStatus() {
+  const [state, setState] = useState<State>({ kind: "loading" });
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch("/api/health", { signal: ctrl.signal, cache: "no-store" })
+      .then(async (res) => {
+        const body = (await res.json()) as Health;
+        setState({ kind: "done", health: body });
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setState({ kind: "down" });
+      });
+    return () => ctrl.abort();
+  }, []);
+
+  const rows: { label: string; ok: boolean | null; text: string }[] = [
+    { label: "프론트엔드 (Next.js)", ok: true, text: "실행 중" },
+    {
+      label: "백엔드 (FastAPI)",
+      ok: state.kind === "loading" ? null : state.kind === "done",
+      text: state.kind === "loading" ? "확인 중" : state.kind === "done" ? `API v${state.health.version}` : "연결 안 됨",
+    },
+    {
+      label: "DB (PostgreSQL)",
+      ok: state.kind === "loading" ? null : state.kind === "done" && state.health.db === "ok",
+      text:
+        state.kind === "loading"
+          ? "확인 중"
+          : state.kind === "done" && state.health.db === "ok"
+            ? "연결됨"
+            : "연결 안 됨",
+    },
+  ];
+
+  return (
+    <section className={styles.card} aria-labelledby="health-title" aria-busy={state.kind === "loading"}>
+      <h2 id="health-title" className={styles.cardTitle}>
+        연결 상태
+      </h2>
+      <ul className={styles.list}>
+        {rows.map((r) => (
+          <li key={r.label} className={styles.row}>
+            <span>{r.label}</span>
+            <span className={r.ok === null ? styles.pending : r.ok ? styles.ok : styles.bad}>{r.text}</span>
+          </li>
+        ))}
+      </ul>
+      {state.kind === "down" && (
+        <p className={styles.hint}>
+          백엔드를 먼저 실행하세요: <code>cd backend && uvicorn app.main:app --reload</code>
+        </p>
+      )}
+    </section>
+  );
+}

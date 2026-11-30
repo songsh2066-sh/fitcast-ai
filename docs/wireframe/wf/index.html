@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitCast AI MVP 화면 와이어프레임</title>
+<link rel="stylesheet" href="wf.css">
+</head>
+<body>
+<div class="gallery" id="g"></div>
+<script src="parts.js"></script>
+<script src="screens_a.js"></script>
+<script src="screens_b.js"></script>
+<script src="screens_c.js"></script>
+<script>
+  // ?annot=1 이면 주석 번호를 표시한다. ?only=scr100 이면 해당 화면만 보여 준다.
+  const q = new URLSearchParams(location.search);
+  const only = q.get('only');
+  const wrap = document.getElementById('g');
+  FRAMES.filter(f => !only || f.id === only).forEach(f => {
+    const box = document.createElement('div');
+    box.innerHTML = `<div class="cap">${f.cap}</div><div class="frame ${f.cls}" id="${f.id}">${f.html}</div>`;
+    wrap.appendChild(box);
+  });
+  document.fonts.ready.then(() => {
+    if (q.get('annot') === '1') FRAMES.filter(f => f.annot).forEach(f => { const el = document.getElementById(f.id); if (el) annotate(el); });
+    document.body.dataset.ready = '1';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+[project]
+name = "fitcast-backend"
+version = "0.1.0"
+description = "FitCast AI 백엔드 (FastAPI + LangGraph)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# contract/는 2일차 API 계약 원본이라 형식 검사에서 뺀다 (구현을 app/으로 옮기며 정리)
+extend-exclude = ["contract"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI의 Depends·Query 기본값 방식

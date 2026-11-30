@@ -1,0 +1,95 @@
+# FitCast AI
+
+> 추위를 타는 사람을 위한, 내 체감에 맞춰 배우는 날씨 코디
+
+오늘 날씨와 내 옷장을 근거로 입을 옷을 골라 주는 대화형 AI 스타일리스트입니다. 같은 기온에도 사람마다 느끼는 추위가 다르다는 점에서 출발해, 착용 피드백으로 개인의 체감 온도를 배우고 추천 이유를 숫자로 설명합니다.
+
+**상태: 개발 중 (4 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
+
+## 주요 기능 (계획)
+
+| 기능 | 설명 | 단계 |
+| --- | --- | --- |
+| 사진으로 옷장 등록 | 사진을 올리면 종류·색·두께·보온 지수를 자동으로 붙인다 | MVP |
+| 오늘의 코디 | 외출 시간대의 최저 체감 온도와 내 체감 보정값으로 코디를 고른다 | MVP |
+| AI 스타일리스트 대화 | 상황을 말하면 옷장 안에서만 코디를 제안하고, 진행 단계와 근거 수치를 보여 준다 | MVP |
+| 날씨 착장 미리보기 | 고른 코디를 AI 모델에게 입혀 오늘 날씨 배경으로 보여 준다 ('AI 생성' 표시) | 대표 기능 |
+| 체감 학습 | "추웠다·더웠다" 피드백으로 보정값을 바꾸고 "바람 부는 날 더 추위를 탐" 같은 조건을 기억한다 | v1.1 |
+| 옷장 갭 분석·쇼핑 | 예보 기준으로 부족한 옷을 찾고 상품을 추천한다 | v2 |
+
+## 구조
+
+```
+frontend/   Next.js 16 (App Router, TypeScript) — /api/* 요청을 백엔드로 넘긴다
+backend/    FastAPI + (12일차부터) LangGraph 에이전트
+  app/        구현
+  contract/   API 계약 (2일차, 엔드포인트 51개). docs/api/openapi.yaml의 원본
+  scripts/    DB 스키마 적용 등
+db/         PostgreSQL 16 스키마 (테이블 17개)
+docs/       PRD, API 명세(OpenAPI), DB 관계도, 화면 설계(와이어프레임)
+eval/       평가 스크립트와 리포트 (태깅·추천·착장·개인화)
+data/       사진 출처 기록 (사진 자체는 커밋하지 않음)
+```
+
+## 로컬 실행
+
+필요한 것: Python 3.12 이상, Node.js 22, Docker(또는 PostgreSQL 16).
+
+```bash
+# 1) DB 시작 (처음 시작할 때 db/schema.sql이 자동 적용된다)
+docker compose up -d db
+
+# 2) 백엔드
+cd backend
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python -m scripts.apply_schema      # Docker 없이 직접 만든 DB라면 스키마 적용
+uvicorn app.main:app --reload       # http://localhost:8000/docs
+
+# 3) 프론트엔드 (새 터미널)
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev                          # http://localhost:3000
+```
+
+첫 화면의 '연결 상태'에서 프론트엔드, 백엔드, DB가 모두 초록색이면 준비가 끝난 것입니다.
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `docker compose up -d db` | PostgreSQL 컨테이너를 백그라운드로 시작한다 |
+| `python -m venv .venv` | 이 프로젝트 전용 파이썬 가상 환경을 만든다 |
+| `pip install -r requirements.txt` | 백엔드 라이브러리를 설치한다 |
+| `python -m scripts.apply_schema` | DB에 테이블을 만든다 (이미 있으면 건너뜀) |
+| `uvicorn app.main:app --reload` | 백엔드 서버를 켜고, 코드를 고치면 자동으로 다시 시작한다 |
+| `npm install` / `npm run dev` | 프론트엔드 패키지 설치 / 개발 서버 실행 |
+
+## 테스트
+
+```bash
+cd backend && ruff check . && pytest -q     # 형식 검사와 테스트 (DB가 없으면 DB 테스트는 건너뜀)
+cd frontend && npm run lint && npm run build
+```
+
+GitHub Actions(`.github/workflows/ci.yml`)가 푸시할 때마다 같은 검사를 PostgreSQL 16과 함께 실행합니다.
+
+## 기술 선택
+
+| 영역 | 선택 | 이유 |
+| --- | --- | --- |
+| 프론트엔드 | Next.js | 모바일 퍼스트 반응형 웹, 스트리밍 UI |
+| 백엔드 | FastAPI | 타입 기반 계약(Pydantic)과 OpenAPI 자동 생성 |
+| 에이전트 | LangGraph | 도구 호출 후 서버 검증(옷장에 없는 옷 거부, 보온 규칙) 단계를 그래프로 고정 |
+| 대화 모델 | Claude Opus 5.5 | 추천 근거 설명 품질 |
+| 사진 태깅 | Claude Haiku 5.5 (+ 불확실한 사진만 Sonnet 5.5) | 비용과 속도 |
+| 날씨 | 기상청 단기예보 | 무료, 국내 격자 예보 |
+| 착장 그림 | CatVTON (Colab에서 미리 생성) | 실시간 생성 비용 없음 |
+
+비밀 값(API 키 등)은 서버 환경 변수에만 두며 저장소에 넣지 않습니다. 월 AI 비용 상한은 30달러입니다.
+
+## 데이터와 고지
+
+- 옷 사진은 Unsplash·Pexels 무료 사진과 직접 찍은 사진만 쓰며, 출처는 [`data/credits.csv`](data/credits.csv)에 적습니다.
+- AI 모델과 착장 그림은 AI로 생성한 것이며 실존 인물이 아닙니다. 화면과 파일에 'AI 생성'을 표시합니다.
+- 라이선스는 공개 데모 전에 정합니다(CatVTON 등 사용 모델의 라이선스 확인 포함).
