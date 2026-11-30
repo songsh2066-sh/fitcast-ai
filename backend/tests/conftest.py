@@ -1,3 +1,9 @@
+import os
+import tempfile
+
+# 테스트용 사진 저장 폴더 (app을 불러오기 전에 정해야 설정에 반영된다)
+os.environ.setdefault("STORAGE_DIR", tempfile.mkdtemp(prefix="fitcast-storage-"))
+
 import psycopg
 import pytest
 from fastapi.testclient import TestClient

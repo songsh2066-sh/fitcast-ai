@@ -11,6 +11,7 @@ export function HealthStatus() {
 
   useEffect(() => {
     const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(new DOMException("timeout", "TimeoutError")), 8000); // 백엔드가 멈춰 있을 때
     fetch("/api/health", { signal: ctrl.signal, cache: "no-store" })
       .then(async (res) => {
         const body = (await res.json()) as Partial<Health>;
@@ -21,8 +22,12 @@ export function HealthStatus() {
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setState({ kind: "down" });
-      });
-    return () => ctrl.abort();
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
   }, []);
 
   const rows: { label: string; ok: boolean | null; text: string }[] = [

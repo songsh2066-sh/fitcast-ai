@@ -4,7 +4,7 @@
 
 오늘 날씨와 내 옷장을 근거로 입을 옷을 골라 주는 대화형 AI 스타일리스트입니다. 같은 기온에도 사람마다 느끼는 추위가 다르다는 점에서 출발해, 착용 피드백으로 개인의 체감 온도를 배우고 추천 이유를 숫자로 설명합니다.
 
-**상태: 개발 중 (5 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
+**상태: 개발 중 (6 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
 
 ## 주요 기능 (계획)
 
@@ -71,12 +71,17 @@ npm run dev                          # http://localhost:3000
 
 세션은 HttpOnly 쿠키(`fc_session`, 30일)이고 DB에는 토큰의 SHA-256 해시만 저장합니다. 상태를 바꾸는 요청은 Origin 헤더를 검사합니다.
 
+### 사진 저장
+
+옷 사진은 `backend/var/storage`에 저장됩니다(GitHub에는 올라가지 않음). 브라우저는 서버가 발급한 서명 URL(업로드 15분, 보기 1시간)로만 사진을 올리고 봅니다. 서버는 받은 사진(JPEG, PNG, HEIC, WebP, 장당 10MB, 한 번에 10장)을 검사하고 회전을 바로잡은 뒤, EXIF(촬영 위치 포함)를 지운 WebP 원본(2048px)·화면용(960px)·썸네일(320px)을 만듭니다. 저장하지 않은 업로드는 `python -m scripts.cleanup_uploads`로 24시간 뒤 지웁니다.
+
 | 명령 | 하는 일 |
 | --- | --- |
 | `docker compose up -d db` | PostgreSQL 컨테이너를 백그라운드로 시작한다 |
 | `python -m venv .venv` | 이 프로젝트 전용 파이썬 가상 환경을 만든다 |
 | `pip install -r requirements.txt` | 백엔드 라이브러리를 설치한다 |
 | `python -m scripts.apply_schema` | DB에 테이블을 만든다 (이미 있으면 건너뜀) |
+| `python -m scripts.cleanup_uploads` | 저장하지 않은 지 24시간 지난 사진 업로드를 지운다 |
 | `uvicorn app.main:app --reload --port 8001` | 백엔드 서버를 8001번 포트로 켜고, 코드를 고치면 자동으로 다시 시작한다 |
 | `npm install` / `npm run dev` | 프론트엔드 패키지 설치 / 개발 서버 실행 |
 

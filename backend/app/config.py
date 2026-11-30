@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: SecretStr | None = None
 
+    # 사진 저장소 (6일차). local: 백엔드가 직접 파일로 저장하고 서명 URL을 발급한다.
+    # 배포 때 S3 호환 저장소로 바꿀 수 있게 같은 방식을 쓴다. 서명 키가 비어 있으면 local·ci에서만 개발용 키를 쓴다.
+    storage_backend: str = "local"
+    storage_dir: str = "var/storage"
+    storage_signing_key: SecretStr | None = None
+    upload_url_minutes: int = 15   # 업로드 URL 수명 (API 명세: 15분)
+    image_url_minutes: int = 60    # 사진 보기 URL 수명 (API 명세: 1시간)
+    uploads_per_day: int = 100     # 사용자별 하루 사진 수 (API 명세: 사진 하루 100장)
+    upload_ttl_hours: int = 24     # 저장하지 않은 업로드를 지우는 시간
+
     # AI (서버 환경 변수에만 둔다. 7일차부터 사용)
     anthropic_api_key: SecretStr | None = None
     chat_model: str = "claude-opus-5-5"
@@ -36,6 +46,14 @@ class Settings(BaseSettings):
     @property
     def is_dev(self) -> bool:
         return self.app_env in ("local", "ci")
+
+    @property
+    def signing_key(self) -> bytes:
+        if self.storage_signing_key is not None:
+            return self.storage_signing_key.get_secret_value().encode()
+        if self.is_dev:
+            return b"fitcast-dev-only-signing-key"  # 개발용. 운영에서는 STORAGE_SIGNING_KEY가 반드시 있어야 한다
+        raise RuntimeError("STORAGE_SIGNING_KEY가 없습니다")
 
     @property
     def cookie_secure(self) -> bool:

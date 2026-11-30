@@ -3,6 +3,7 @@
 계약(요청·응답 형식)은 backend/contract에 있고, 구현은 일차마다 이 앱에 옮겨 온다.
 - 4일차: 상태 확인 (GET /api/health)
 - 5일차: 소셜 로그인·세션·로그아웃, 내 정보, 약관 동의
+- 6일차: 사진 업로드 URL 발급, 업로드 검사와 WebP 변환(원본·화면용·썸네일), 로컬 저장소
 """
 from contextlib import asynccontextmanager
 
@@ -16,6 +17,8 @@ from . import db, errors
 from .auth.routes import dev_router
 from .auth.routes import router as auth_router
 from .config import get_settings
+from .items.uploads import router as uploads_router
+from .storage_routes import router as storage_router
 from .users.routes import router as me_router
 
 
@@ -38,6 +41,9 @@ app = FastAPI(
 errors.install(app)
 app.include_router(auth_router)
 app.include_router(me_router)
+app.include_router(uploads_router)
+if get_settings().storage_backend == "local":
+    app.include_router(storage_router)
 if get_settings().is_dev:
     app.include_router(dev_router())
 

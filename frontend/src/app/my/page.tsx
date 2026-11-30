@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { postJson, PROVIDER_LABEL } from "@/lib/api";
@@ -60,6 +61,9 @@ export default function MyPage() {
               {error}
             </p>
           )}
+          <Link className={styles.primary} href="/closet/add">
+            옷 사진 올리기
+          </Link>
           <button type="button" className={styles.secondary} onClick={logout} disabled={busy}>
             {busy ? "로그아웃하는 중" : "로그아웃"}
           </button>

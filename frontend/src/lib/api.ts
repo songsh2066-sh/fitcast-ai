@@ -19,7 +19,8 @@ export type MeResult = { kind: "user"; me: Me } | { kind: "anon" } | { kind: "er
 
 export async function fetchMe(): Promise<MeResult> {
   try {
-    const res = await fetch("/api/me", { cache: "no-store" });
+    // 백엔드가 멈춰 있으면 응답이 오지 않아 화면이 계속 '확인 중'에 머문다. 8초가 지나면 오류로 보여 준다.
+    const res = await fetch("/api/me", { cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (res.status === 401) return { kind: "anon" };
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as Partial<ApiError>;
@@ -27,7 +28,7 @@ export async function fetchMe(): Promise<MeResult> {
     }
     return { kind: "user", me: (await res.json()) as Me };
   } catch {
-    return { kind: "error", message: "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." };
+    return { kind: "error", message: "서버가 응답하지 않아요. 백엔드가 켜져 있는지 확인해 주세요." };
   }
 }
 

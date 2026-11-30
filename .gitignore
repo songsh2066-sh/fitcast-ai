@@ -24,6 +24,7 @@ out/
 *.tsbuildinfo
 
 # ── 데이터: 사진 원본·생성 그림은 저장소에 넣지 않는다 (data/README.md 참고) ──
+var/
 data/raw/
 data/photos/
 data/generated/
