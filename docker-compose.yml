@@ -1,4 +1,4 @@
-# 로컬 개발용 PostgreSQL 16. 처음 시작할 때 db/schema.sql을 자동으로 적용한다.
+# 로컬 개발용 PostgreSQL 16 (내 PC의 5433번 포트). 처음 시작할 때 db/schema.sql을 자동으로 적용한다.
 #   docker compose up -d db      # 시작
 #   docker compose down          # 중지 (데이터는 볼륨에 남음)
 #   docker compose down -v       # 데이터까지 지움
@@ -11,7 +11,7 @@ services:
       POSTGRES_DB: fitcast
       TZ: UTC
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"  # 다른 프로젝트의 PostgreSQL(5432)과 겹치지 않게 5433을 씀
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro

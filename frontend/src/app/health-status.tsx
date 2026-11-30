@@ -13,8 +13,10 @@ export function HealthStatus() {
     const ctrl = new AbortController();
     fetch("/api/health", { signal: ctrl.signal, cache: "no-store" })
       .then(async (res) => {
-        const body = (await res.json()) as Health;
-        setState({ kind: "done", health: body });
+        const body = (await res.json()) as Partial<Health>;
+        // FitCast 백엔드의 응답인지 확인한다 (같은 포트에 다른 프로그램이 떠 있으면 형식이 다르다)
+        if (typeof body.version !== "string" || (body.db !== "ok" && body.db !== "error")) throw new Error("unexpected");
+        setState({ kind: "done", health: body as Health });
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;

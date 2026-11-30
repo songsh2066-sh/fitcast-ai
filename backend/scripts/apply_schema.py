@@ -24,7 +24,15 @@ def main() -> int:
     args = parser.parse_args()
 
     settings = get_settings()
-    with psycopg.connect(settings.database_url, autocommit=True) as conn:
+    print("DB에 연결하는 중...", flush=True)
+    try:
+        conn = psycopg.connect(settings.database_url, autocommit=True, connect_timeout=5)
+    except psycopg.OperationalError as e:
+        print("DB에 연결하지 못했습니다. 'docker compose ps'로 db가 healthy인지 확인하세요.", file=sys.stderr)
+        where = settings.database_url.split("@")[-1]
+        print(f"  주소: {where}  오류: {str(e).strip().splitlines()[0]}", file=sys.stderr)
+        return 3
+    with conn:
         exists = conn.execute("SELECT to_regclass('public.users') IS NOT NULL").fetchone()[0]
 
         if args.reset:

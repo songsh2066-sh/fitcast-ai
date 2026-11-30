@@ -45,7 +45,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 cp .env.example .env
 python -m scripts.apply_schema      # Docker 없이 직접 만든 DB라면 스키마 적용
-uvicorn app.main:app --reload       # http://localhost:8000/docs
+uvicorn app.main:app --reload --port 8001   # http://localhost:8001/docs
 
 # 3) 프론트엔드 (새 터미널)
 cd frontend
@@ -55,6 +55,8 @@ npm run dev                          # http://localhost:3000
 ```
 
 첫 화면의 '연결 상태'에서 프론트엔드, 백엔드, DB가 모두 초록색이면 준비가 끝난 것입니다.
+
+포트: 프론트엔드 3000, 백엔드 8001, DB 5433. 다른 프로젝트가 흔히 쓰는 8000·5432와 겹치지 않게 골랐습니다. 바꾸려면 `docker-compose.yml`, `backend/.env`의 `DATABASE_URL`, `frontend/.env.local`의 `BACKEND_URL`을 함께 고칩니다.
 
 ### 로그인 (카카오·구글)
 
@@ -75,7 +77,7 @@ npm run dev                          # http://localhost:3000
 | `python -m venv .venv` | 이 프로젝트 전용 파이썬 가상 환경을 만든다 |
 | `pip install -r requirements.txt` | 백엔드 라이브러리를 설치한다 |
 | `python -m scripts.apply_schema` | DB에 테이블을 만든다 (이미 있으면 건너뜀) |
-| `uvicorn app.main:app --reload` | 백엔드 서버를 켜고, 코드를 고치면 자동으로 다시 시작한다 |
+| `uvicorn app.main:app --reload --port 8001` | 백엔드 서버를 8001번 포트로 켜고, 코드를 고치면 자동으로 다시 시작한다 |
 | `npm install` / `npm run dev` | 프론트엔드 패키지 설치 / 개발 서버 실행 |
 
 ## 테스트

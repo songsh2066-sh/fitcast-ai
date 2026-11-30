@@ -21,7 +21,10 @@ export async function fetchMe(): Promise<MeResult> {
   try {
     const res = await fetch("/api/me", { cache: "no-store" });
     if (res.status === 401) return { kind: "anon" };
-    if (!res.ok) return { kind: "error", message: ((await res.json()) as ApiError).message };
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as Partial<ApiError>;
+      return { kind: "error", message: body.message ?? `백엔드 응답을 이해하지 못했어요 (HTTP ${res.status}). 백엔드 주소와 실행 상태를 확인해 주세요.` };
+    }
     return { kind: "user", me: (await res.json()) as Me };
   } catch {
     return { kind: "error", message: "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." };

@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     app_env: str = "local"  # local | ci | production
-    database_url: str = "postgresql://fitcast:fitcast@localhost:5432/fitcast"
+    database_url: str = "postgresql://fitcast:fitcast@localhost:5433/fitcast"
     # 사용자가 접속하는 프론트엔드 주소. 로그인 돌아올 주소와 Origin 검사에 쓴다.
     public_base_url: str = "http://localhost:3000"
 
