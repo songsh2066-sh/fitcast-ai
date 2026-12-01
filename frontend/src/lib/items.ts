@@ -1,4 +1,5 @@
 // 자동 태깅 (FR-WRD-02): 올린 사진마다 POST /api/items/analyze 를 따로, 동시에 부른다.
+// 확인·수정 후 저장 (FR-WRD-03): POST /api/items. id는 화면이 만들어 다시 보내도 두 번 저장되지 않는다.
 
 import type { ApiError } from "./api";
 
@@ -42,6 +43,65 @@ export const SUBCATEGORY_LABEL: Record<string, string> = {
 export const FIELD_LABEL: Record<string, string> = {
   category: "종류", subcategory: "세부 종류", color_primary: "색", thickness: "두께", seasons: "계절", material: "소재",
 };
+
+// 세부 종류 → [대분류, 보온 지수 기본값]. db/schema.sql의 clothing_subcategories와 같다.
+export const SUBCATEGORY_INFO: Record<string, [string, number]> = {
+  padding: ["outer", 5], wool_coat: ["outer", 4], mustang: ["outer", 4], trench_coat: ["outer", 3], jacket: ["outer", 3],
+  jumper: ["outer", 3], windbreaker: ["outer", 2], cardigan: ["outer", 2], knit: ["top", 3], sweatshirt: ["top", 3],
+  hoodie: ["top", 3], long_sleeve_tee: ["top", 2], shirt: ["top", 2], short_sleeve_tee: ["top", 1], sleeveless: ["top", 1],
+  jeans: ["bottom", 3], slacks: ["bottom", 2], cotton_pants: ["bottom", 2], shorts: ["bottom", 1], skirt: ["bottom", 1],
+  long_sleeve_dress: ["dress", 2], short_sleeve_dress: ["dress", 1], boots: ["shoes", 4], sneakers: ["shoes", 2],
+  dress_shoes: ["shoes", 2], sandals: ["shoes", 1], muffler: ["accessory", 4], gloves: ["accessory", 4], hat: ["accessory", 2],
+  bag: ["accessory", 1], accessory_etc: ["accessory", 1],
+};
+
+export const COLOR_LABEL: Record<string, string> = {
+  black: "검정", white: "흰색", ivory: "아이보리", gray: "회색", beige: "베이지", brown: "갈색", khaki: "카키", navy: "네이비",
+  blue: "파랑", sky_blue: "하늘색", green: "초록", red: "빨강", pink: "분홍", orange: "주황", yellow: "노랑", purple: "보라",
+};
+export const COLOR_HEX: Record<string, string> = {
+  black: "#1b1b1b", white: "#ffffff", ivory: "#f6f0dc", gray: "#8e949c", beige: "#d8c3a0", brown: "#7a4e2d", khaki: "#7c7651",
+  navy: "#1f2f5c", blue: "#2f62c8", sky_blue: "#8cc3ea", green: "#2f7d4a", red: "#c4302b", pink: "#ee9bb5", orange: "#e8792b",
+  yellow: "#f1c83b", purple: "#7d55b0",
+};
+export const THICKNESS_LABEL: Record<string, string> = { thin: "얇음", medium: "보통", thick: "두꺼움" };
+export const SEASON_LABEL: Record<string, string> = { spring: "봄", summer: "여름", fall: "가을", winter: "겨울" };
+export const STYLE_LABEL: Record<string, string> = {
+  casual: "캐주얼", minimal: "미니멀", street: "스트리트", formal: "포멀", sporty: "스포티", classic: "클래식",
+};
+
+/** 보온 지수 = clamp(세부 종류 기본값 + 두께 보정(얇음 -1, 보통 0, 두꺼움 +1), 1, 5). 서버와 같은 계산. */
+export function warmthOf(subcategory: string, thickness: string): number {
+  const base = SUBCATEGORY_INFO[subcategory]?.[1] ?? 2;
+  const adj = thickness === "thin" ? -1 : thickness === "thick" ? 1 : 0;
+  return Math.max(1, Math.min(5, base + adj));
+}
+
+export type ItemCreate = ItemAttributes & {
+  id: string;
+  upload_key: string;
+  warmth: number | null;
+  ai_confidence: Record<string, number> | null;
+  edited_fields: string[];
+};
+
+export type SaveOutcome = { ok: true } | { ok: false; message: string };
+
+export async function saveItem(body: ItemCreate): Promise<SaveOutcome> {
+  try {
+    const res = await fetch("/api/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (res.ok) return { ok: true }; // 201 새로 저장, 200 이미 저장됨(재시도) 모두 성공
+    const err = (await res.json().catch(() => ({}))) as Partial<ApiError>;
+    return { ok: false, message: err.message ?? "저장하지 못했어요. 다시 시도해 주세요." };
+  } catch {
+    return { ok: false, message: "연결이 끊겼어요. 다시 시도해 주세요." };
+  }
+}
 
 export type AnalyzeOutcome = { ok: true; result: AnalyzeResult } | { ok: false; message: string; retryable: boolean };
 

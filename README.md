@@ -4,7 +4,7 @@
 
 오늘 날씨와 내 옷장을 근거로 입을 옷을 골라 주는 대화형 AI 스타일리스트입니다. 같은 기온에도 사람마다 느끼는 추위가 다르다는 점에서 출발해, 착용 피드백으로 개인의 체감 온도를 배우고 추천 이유를 숫자로 설명합니다.
 
-**상태: 개발 중 (7 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
+**상태: 개발 중 (8 / 30일차, MVP 목표 2027-01-04)** · 기획·설계 문서는 [`docs/`](docs/)에 있습니다.
 
 ## 주요 기능 (계획)
 
@@ -83,6 +83,10 @@ npm run dev                          # http://localhost:3000
 
 정확도는 평가 사진 53장으로 잽니다([`eval/tagging/`](eval/tagging/)).
 
+### 옷 저장
+
+AI가 읽은 결과는 확인 화면에서 한 장씩 고쳐 `POST /api/items`로 저장합니다. 아이템 ID는 화면이 만들어서, 응답을 못 받고 다시 보내도 두 번 저장되지 않습니다. 저장하면 사진을 `items/` 폴더로 옮기고, 받은 원본(EXIF 포함)은 내용을 비웁니다. 사용자가 고친 속성은 저장 기록에 남겨 **자동 태깅 수정률**(목표 20% 이하)을 `python -m scripts.tagging_edit_rate`로 계산합니다.
+
 | 명령 | 하는 일 |
 | --- | --- |
 | `docker compose up -d db` | PostgreSQL 컨테이너를 백그라운드로 시작한다 |
@@ -93,6 +97,7 @@ npm run dev                          # http://localhost:3000
 | `uvicorn app.main:app --reload --port 8001` | 백엔드 서버를 8001번 포트로 켜고, 코드를 고치면 자동으로 다시 시작한다 |
 | `npm install` / `npm run dev` | 프론트엔드 패키지 설치 / 개발 서버 실행 |
 | `python -m scripts.eval_tagging` | 평가 사진으로 Haiku·Sonnet 태깅 정확도와 비용을 재고 리포트를 만든다 |
+| `python -m scripts.tagging_edit_rate` | 저장한 옷에서 사용자가 AI 결과를 고친 비율(자동 태깅 수정률)을 계산한다 |
 
 ## 테스트
 

@@ -1,0 +1,225 @@
+/* SCR-211 의류 등록: 태깅 확인 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.progress {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.photo {
+  aspect-ratio: 4 / 5;
+  max-height: 360px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.noPhoto {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--denim-soft);
+  color: var(--ink);
+  font-size: 13px;
+  word-break: keep-all;
+}
+
+.fail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.failTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field,
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.req {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* '확인 필요': 실밥색을 어둡게 해 흰 바탕 대비 4.5:1 이상 */
+.badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8a5a00;
+  background: #fbf1dc;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.input {
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px 미만이면 iOS가 확대한다 */
+  padding: 0 12px;
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--stitch);
+  outline-offset: 1px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input,
+.swatch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.chip input:checked + span {
+  border-color: var(--denim);
+  background: var(--denim-soft);
+  color: var(--denim);
+  font-weight: 700;
+}
+
+.chip input:focus-visible + span,
+.swatch input:focus-visible ~ .dot {
+  outline: 3px solid var(--stitch);
+  outline-offset: 2px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px 4px;
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+.dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #b9c1cb;
+}
+
+.swatch input:checked ~ .dot {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--denim);
+}
+
+.swatchName {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.swatch input:checked ~ .swatchName {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}

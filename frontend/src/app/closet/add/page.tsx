@@ -8,9 +8,11 @@ import { contentTypeOf, MAX_BYTES, MAX_FILES, putFile, type Ticket } from "@/lib
 import { useMe } from "@/lib/use-me";
 import screen from "../../screen.module.css";
 import styles from "./add.module.css";
+import Review, { type ReviewTarget } from "./review";
 
 // SCR-210 촬영·업로드 (FR-WRD-01). 사진을 고르면 바로 올리고, 서버가 만든 WebP 썸네일을 보여 준다.
-// 올라간 사진은 바로 자동 태깅(FR-WRD-02, 7일차)을 요청해 결과를 보여 준다. 확인·저장 화면(SCR-211)은 8일차.
+// 올라간 사진은 바로 자동 태깅(FR-WRD-02)을 요청해 결과를 보여 주고, "확인하고 저장하기"를 누르면
+// 한 장씩 확인·수정·저장한다(SCR-211, FR-WRD-03).
 
 type Status = "waiting" | "uploading" | "done" | "failed";
 type Analysis = { state: "analyzing" } | { state: "done"; result: AnalyzeResult } | { state: "failed"; message: string; retryable: boolean };
@@ -26,6 +28,7 @@ type Entry = {
   retryable: boolean;
   uploadKey: string | null;
   analysis: Analysis | null;
+  itemId: string; // 저장할 아이템 ID. 화면이 한 번 만들어 재시도해도 같은 값을 보낸다
 };
 
 const STATUS_LABEL: Record<Status, string> = { waiting: "대기", uploading: "올리는 중", done: "완료", failed: "실패" };
@@ -34,6 +37,9 @@ export default function AddClothesPage() {
   const me = useMe({ requireLogin: "/closet/add", requireConsent: true });
   const [entries, setEntries] = useState<Entry[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [queue, setQueue] = useState<ReviewTarget[] | null>(null); // 확인·저장 중인 사진들 (null이면 올리기 화면)
+  const [pos, setPos] = useState(0);
+  const [result, setResult] = useState({ saved: 0, skipped: 0 });
   const cameraRef = useRef<HTMLInputElement>(null);
   const albumRef = useRef<HTMLInputElement>(null);
 
@@ -105,6 +111,7 @@ export default function AddClothesPage() {
         retryable: false,
         uploadKey: null,
         analysis: null,
+        itemId: crypto.randomUUID(),
       });
     }
     setNotice(messages.length ? messages.join(" ") : null);
@@ -126,11 +133,78 @@ export default function AddClothesPage() {
 
   const done = entries.filter((e) => e.status === "done").length;
   const busy = entries.some((e) => e.status === "uploading");
+  const analyzing = entries.some((e) => e.analysis?.state === "analyzing");
+  const ready = entries.filter((e) => e.status === "done" && e.uploadKey);
 
+  function startReview() {
+    setQueue(
+      ready.map((e) => ({
+        itemId: e.itemId,
+        uploadKey: e.uploadKey ?? "",
+        fileName: e.file.name,
+        analysis: e.analysis?.state === "done" ? e.analysis.result : null,
+        imageUrl: e.analysis?.state === "done" ? e.analysis.result.preview_url : e.thumbUrl ?? e.localUrl,
+      })),
+    );
+    setPos(0);
+    setResult({ saved: 0, skipped: 0 });
+    window.scrollTo({ top: 0 });
+  }
+
+  function finishOne(r: "saved" | "skipped") {
+    setResult((x) => ({ ...x, [r]: x[r] + 1 }));
+    setPos((p) => p + 1);
+    window.scrollTo({ top: 0 });
+  }
+
+  function restart() {
+    entries.forEach((e) => e.localUrl && URL.revokeObjectURL(e.localUrl));
+    setEntries([]);
+    setQueue(null);
+    setNotice(null);
+  }
+
+  if (me.kind === "error") {
+    // 백엔드가 멈췄거나 꺼져 있으면 빈 카드 대신 이유를 보여 준다 (응답 8초 제한)
+    return (
+      <main className={screen.main}>
+        <p role="alert" className={screen.error}>
+          {me.message}
+        </p>
+        <button type="button" className={screen.secondary} onClick={() => window.location.reload()}>
+          다시 시도
+        </button>
+      </main>
+    );
+  }
   if (me.kind !== "user") {
     return (
       <main className={screen.main}>
         <div className={screen.card} aria-busy="true" />
+      </main>
+    );
+  }
+
+  if (queue) {
+    const current = queue.at(pos);
+    return (
+      <main className={screen.main}>
+        {current ? (
+          <Review key={current.itemId} target={current} index={pos} total={queue.length} onDone={finishOne} />
+        ) : (
+          <section className={screen.card} aria-live="polite">
+            <h1 className={screen.title}>
+              {result.saved > 0 ? `옷 ${result.saved}벌을 옷장에 저장했어요` : "저장한 옷이 없어요"}
+            </h1>
+            {result.skipped > 0 && <p className={screen.muted}>건너뛴 사진 {result.skipped}장은 저장하지 않았어요. 24시간 뒤 자동으로 지워져요.</p>}
+            <button type="button" className={screen.primary} onClick={restart}>
+              옷 사진 더 올리기
+            </button>
+            <Link href="/my" className={screen.secondary}>
+              마이로 가기
+            </Link>
+          </section>
+        )}
       </main>
     );
   }
@@ -204,10 +278,15 @@ export default function AddClothesPage() {
               </li>
             ))}
           </ul>
+          {ready.length > 0 && (
+            <button type="button" className={screen.primary} disabled={busy || analyzing} onClick={startReview}>
+              {busy || analyzing ? "옷 정보를 읽는 중…" : `확인하고 저장하기 (${ready.length}벌)`}
+            </button>
+          )}
           <p className={screen.muted}>
             {busy
               ? "올리는 중이에요. 화면을 닫지 말아 주세요."
-              : "올린 사진은 서버가 WebP 원본·화면용·썸네일로 바꿔 보관해요. 촬영 위치 같은 사진 정보(EXIF)는 지워요. AI가 읽은 옷 정보는 다음 단계(확인·저장)에서 고칠 수 있어요."}
+              : "올린 사진은 서버가 WebP 원본·화면용·썸네일로 바꿔 보관해요. 촬영 위치 같은 사진 정보(EXIF)는 지워요. AI가 읽은 옷 정보는 다음 단계에서 확인하고 고칠 수 있어요."}
           </p>
         </section>
       )}
