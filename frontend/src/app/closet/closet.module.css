@@ -1,0 +1,429 @@
+/* SCR-200 옷장, SCR-220 아이템 상세, 삭제한 옷 */
+.main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px var(--gutter) 112px; /* 아래쪽은 등록 버튼 자리 */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.narrow {
+  max-width: 560px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.total {
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.headLink,
+.inlineLink,
+.trashLink {
+  color: var(--denim);
+  font-size: 14px;
+  text-decoration: underline;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+}
+
+.inlineLink {
+  min-height: auto;
+}
+
+.trashLink {
+  align-self: flex-start;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--denim-soft);
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.search input,
+.sort select {
+  width: 100%;
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  padding: 0 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.tab,
+.chip,
+.filterBtn {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab .num {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tab[aria-pressed="true"],
+.chip[aria-pressed="true"] {
+  border-color: var(--denim);
+  background: var(--denim-soft);
+  color: var(--denim);
+  font-weight: 700;
+}
+
+.tab[aria-pressed="true"] .num {
+  color: var(--denim);
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sort {
+  margin-left: auto;
+  width: 150px;
+}
+
+.count {
+  background: var(--denim);
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legend {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #b9c1cb;
+}
+
+.textBtn {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--denim);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--stitch);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.laundry {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  background: rgba(24, 33, 46, 0.78);
+  color: #ffffff;
+  font-size: 11.5px;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fab {
+  position: fixed;
+  right: max(20px, calc(50% - 460px));
+  bottom: 24px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--denim);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(24, 33, 46, 0.24);
+}
+
+.fab:focus-visible,
+.tab:focus-visible,
+.chip:focus-visible,
+.filterBtn:focus-visible,
+.textBtn:focus-visible {
+  outline: 3px solid var(--stitch);
+  outline-offset: 2px;
+}
+
+/* 상세 */
+.photo {
+  aspect-ratio: 4 / 5;
+  max-height: 420px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.attrs {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 8px 12px;
+  font-size: 15px;
+}
+
+.attrs dt {
+  color: var(--muted);
+}
+
+.attrs dd {
+  margin: 0;
+}
+
+.swatchLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.danger {
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid var(--warn);
+  background: var(--surface);
+  color: var(--warn);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dangerFill {
+  background: var(--warn);
+  color: #ffffff;
+}
+
+.danger:focus-visible {
+  outline: 3px solid var(--stitch);
+  outline-offset: 2px;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rowThumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex: none;
+  border: 1px solid var(--line);
+}
+
+.rowThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowButton {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--denim);
+  background: var(--surface);
+  color: var(--denim);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

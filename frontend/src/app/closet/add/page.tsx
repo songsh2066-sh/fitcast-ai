@@ -197,12 +197,12 @@ export default function AddClothesPage() {
               {result.saved > 0 ? `옷 ${result.saved}벌을 옷장에 저장했어요` : "저장한 옷이 없어요"}
             </h1>
             {result.skipped > 0 && <p className={screen.muted}>건너뛴 사진 {result.skipped}장은 저장하지 않았어요. 24시간 뒤 자동으로 지워져요.</p>}
-            <button type="button" className={screen.primary} onClick={restart}>
+            <Link href="/closet" className={screen.primary}>
+              옷장 보기
+            </Link>
+            <button type="button" className={screen.secondary} onClick={restart}>
               옷 사진 더 올리기
             </button>
-            <Link href="/my" className={screen.secondary}>
-              마이로 가기
-            </Link>
           </section>
         )}
       </main>
@@ -212,7 +212,7 @@ export default function AddClothesPage() {
   return (
     <main className={screen.main}>
       <div className={styles.top}>
-        <Link href="/my" className={styles.back} aria-label="마이로 돌아가기">
+        <Link href="/closet" className={styles.back} aria-label="옷장으로 돌아가기">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>

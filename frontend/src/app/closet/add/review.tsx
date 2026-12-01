@@ -1,28 +1,19 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
-import {
-  CATEGORY_LABEL, COLOR_HEX, COLOR_LABEL, SEASON_LABEL, STYLE_LABEL, SUBCATEGORY_INFO, SUBCATEGORY_LABEL, THICKNESS_LABEL,
-  saveItem, warmthOf, type AnalyzeResult, type ItemAttributes,
-} from "@/lib/items";
+import { useId, useState } from "react";
+import { saveItem, type AnalyzeResult, type ItemAttributes } from "@/lib/items";
 import screen from "../../screen.module.css";
-import styles from "./review.module.css";
+import ItemFields, { EMPTY_FORM, missingFields, type Form } from "../item-fields";
+import styles from "../item-form.module.css";
 
 // SCR-211 의류 등록: 태깅 확인 (FR-WRD-03). AI가 읽은 값을 보여 주고, 사용자가 고친 뒤 저장한다.
 // 신뢰도 0.7 미만 속성은 '확인 필요'로 표시한다. 사용자가 바꾼 속성은 edited_fields로 보내 '자동 태깅 수정률'을 잰다.
 
 export type ReviewTarget = { itemId: string; uploadKey: string; imageUrl: string | null; fileName: string; analysis: AnalyzeResult | null };
 
-type Form = ItemAttributes & { warmthOverride: number | null };
-
-const EMPTY: Form = {
-  name: "", category: "", subcategory: "", color_primary: "", color_secondary: null, thickness: "medium", seasons: [], styles: [],
-  material: null, waterproof: false, windproof: false, warmthOverride: null,
-};
-
 function initialForm(a: AnalyzeResult | null): Form {
   const s = a?.is_clothing ? a.suggestion : null;
-  return s ? { ...s, styles: [...s.styles], seasons: [...s.seasons], warmthOverride: null } : { ...EMPTY };
+  return s ? { ...s, styles: [...s.styles], seasons: [...s.seasons], warmthOverride: null } : { ...EMPTY_FORM };
 }
 
 const same = (x: unknown, y: unknown) =>
@@ -37,10 +28,6 @@ export function editedFields(form: Form, suggestion: ItemAttributes | null): str
   return out;
 }
 
-function toggle(list: string[], v: string): string[] {
-  return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
-}
-
 export default function Review({ target, index, total, onDone }: { target: ReviewTarget; index: number; total: number; onDone: (result: "saved" | "skipped") => void }) {
   const a = target.analysis;
   const suggestion = a?.is_clothing ? a.suggestion : null;
@@ -51,15 +38,7 @@ export default function Review({ target, index, total, onDone }: { target: Revie
   const uid = useId();
 
   const review = new Set(suggestion ? a?.needs_review ?? [] : []);
-  const subs = useMemo(() => Object.keys(SUBCATEGORY_INFO).filter((k) => SUBCATEGORY_INFO[k][0] === form.category), [form.category]);
-  const autoWarmth = form.subcategory ? warmthOf(form.subcategory, form.thickness) : null;
-  const missing = [
-    !form.name.trim() && "이름",
-    !form.category && "종류",
-    !form.subcategory && "세부 종류",
-    !form.color_primary && "색",
-    form.seasons.length === 0 && "계절",
-  ].filter(Boolean) as string[];
+  const missing = missingFields(form);
 
   const set = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }));
 
@@ -137,128 +116,7 @@ export default function Review({ target, index, total, onDone }: { target: Revie
             void save();
           }}
         >
-          <label className={styles.field}>
-            <span className={styles.label}>이름</span>
-            <input className={styles.input} value={form.name} maxLength={30} onChange={(e) => set({ name: e.target.value })} placeholder="예: 네이비 울 코트" />
-          </label>
-
-          <div className={styles.pair}>
-            <label className={styles.field}>
-              <span className={styles.label}>
-                종류 <span className={styles.req}>(필수)</span> {badge("category")}
-              </span>
-              <select
-                className={styles.input}
-                value={form.category}
-                onChange={(e) => {
-                  const category = e.target.value;
-                  const first = Object.keys(SUBCATEGORY_INFO).find((k) => SUBCATEGORY_INFO[k][0] === category) ?? "";
-                  set({ category, subcategory: SUBCATEGORY_INFO[form.subcategory]?.[0] === category ? form.subcategory : first });
-                }}
-              >
-                <option value="" disabled>
-                  고르기
-                </option>
-                {Object.entries(CATEGORY_LABEL).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span className={styles.label}>세부 종류 {badge("subcategory")}</span>
-              <select className={styles.input} value={form.subcategory} disabled={!form.category} onChange={(e) => set({ subcategory: e.target.value })}>
-                {!form.category && <option value="">종류 먼저</option>}
-                {subs.map((k) => (
-                  <option key={k} value={k}>
-                    {SUBCATEGORY_LABEL[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <fieldset className={styles.group}>
-            <legend className={styles.label}>색 {badge("color_primary")}</legend>
-            <div className={styles.swatches}>
-              {Object.keys(COLOR_LABEL).map((c) => (
-                <label key={c} className={styles.swatch} title={COLOR_LABEL[c]}>
-                  <input type="radio" name={`${uid}-color`} value={c} checked={form.color_primary === c} onChange={() => set({ color_primary: c })} />
-                  <span className={styles.dot} style={{ background: COLOR_HEX[c] }} aria-hidden="true" />
-                  <span className={styles.swatchName}>{COLOR_LABEL[c]}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className={styles.group}>
-            <legend className={styles.label}>두께 {badge("thickness")}</legend>
-            <div className={styles.chips}>
-              {Object.entries(THICKNESS_LABEL).map(([k, v]) => (
-                <label key={k} className={styles.chip}>
-                  <input type="radio" name={`${uid}-thick`} value={k} checked={form.thickness === k} onChange={() => set({ thickness: k })} />
-                  <span>{v}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className={styles.group}>
-            <legend className={styles.label}>계절 {badge("seasons")}</legend>
-            <div className={styles.chips}>
-              {Object.entries(SEASON_LABEL).map(([k, v]) => (
-                <label key={k} className={styles.chip}>
-                  <input type="checkbox" checked={form.seasons.includes(k)} onChange={() => set({ seasons: toggle(form.seasons, k) })} />
-                  <span>{v}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className={styles.group}>
-            <legend className={styles.label}>스타일 (선택)</legend>
-            <div className={styles.chips}>
-              {Object.entries(STYLE_LABEL).map(([k, v]) => (
-                <label key={k} className={styles.chip}>
-                  <input type="checkbox" checked={form.styles.includes(k)} onChange={() => set({ styles: toggle(form.styles, k) })} />
-                  <span>{v}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <label className={styles.field}>
-            <span className={styles.label}>소재 (선택) {badge("material")}</span>
-            <input className={styles.input} value={form.material ?? ""} maxLength={30} onChange={(e) => set({ material: e.target.value })} placeholder="예: 울, 데님, 면" />
-          </label>
-
-          <div className={styles.chips}>
-            <label className={styles.chip}>
-              <input type="checkbox" checked={form.waterproof} onChange={(e) => set({ waterproof: e.target.checked })} />
-              <span>방수</span>
-            </label>
-            <label className={styles.chip}>
-              <input type="checkbox" checked={form.windproof} onChange={(e) => set({ windproof: e.target.checked })} />
-              <span>방풍</span>
-            </label>
-          </div>
-
-          <label className={styles.field}>
-            <span className={styles.label}>보온 지수 (1~5)</span>
-            <select
-              className={styles.input}
-              value={form.warmthOverride ?? ""}
-              onChange={(e) => set({ warmthOverride: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">{autoWarmth ? `자동 계산: ${autoWarmth}` : "자동 계산 (세부 종류를 고르면 표시)"}</option>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  직접 지정: {n}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ItemFields form={form} set={set} badge={badge} uid={uid} />
 
           {error && (
             <p role="alert" className={screen.error}>

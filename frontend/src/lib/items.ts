@@ -122,3 +122,54 @@ export async function analyzeUpload(uploadKey: string): Promise<AnalyzeOutcome> 
     return { ok: false, message: "응답이 늦어지고 있어요. 다시 시도해 주세요.", retryable: true };
   }
 }
+
+// --- 옷장 (FR-WRD-04·05, 9일차) ------------------------------------------------
+
+export type Item = ItemAttributes & {
+  id: string;
+  subcategory_name: string;
+  warmth: number;
+  warmth_is_manual: boolean;
+  image: { thumb_url: string; display_url: string; expires_at: string | null };
+  status: "active" | "laundry" | "deleted";
+  deleted_at: string | null;
+  restorable_until: string | null;
+  is_virtual: boolean;
+  wear_count: number;
+  last_worn_date: string | null;
+  created_at: string;
+};
+
+export type ItemCounts = { all: number; top: number; bottom: number; outer: number; dress: number; shoes: number; accessory: number };
+export type ItemList = { items: Item[]; next_cursor: string | null; counts: ItemCounts };
+export type ItemQuery = { category?: string; season?: string[]; color?: string[]; q?: string; sort?: string; status?: string; cursor?: string };
+
+export type Result<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
+
+async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+  try {
+    const res = await fetch(path, { cache: "no-store", ...init, signal: AbortSignal.timeout(15000) });
+    if (res.ok) return { ok: true, data: (res.status === 204 ? null : await res.json()) as T };
+    const err = (await res.json().catch(() => ({}))) as Partial<ApiError>;
+    return { ok: false, status: res.status, message: err.message ?? "요청을 처리하지 못했어요. 다시 시도해 주세요." };
+  } catch {
+    return { ok: false, status: 0, message: "서버가 응답하지 않아요. 잠시 뒤 다시 시도해 주세요." };
+  }
+}
+
+const JSON_HEADERS = { "Content-Type": "application/json" };
+
+export function listItems(query: ItemQuery): Promise<Result<ItemList>> {
+  const p = new URLSearchParams();
+  Object.entries(query).forEach(([k, v]) => {
+    if (Array.isArray(v)) v.forEach((x) => p.append(k, x));
+    else if (v) p.set(k, v);
+  });
+  return call<ItemList>(`/api/items?${p.toString()}`);
+}
+
+export const getItem = (id: string) => call<Item>(`/api/items/${id}`);
+export const updateItem = (id: string, body: Partial<ItemAttributes> & { warmth?: number | null }) =>
+  call<Item>(`/api/items/${id}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify(body) });
+export const deleteItem = (id: string) => call<null>(`/api/items/${id}`, { method: "DELETE" });
+export const restoreItem = (id: string) => call<Item>(`/api/items/${id}/restore`, { method: "POST" });

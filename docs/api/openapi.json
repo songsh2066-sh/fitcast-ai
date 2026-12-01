@@ -6560,6 +6560,7 @@
           "AI_BUDGET_EXCEEDED",
           "AI_UNAVAILABLE",
           "WEATHER_UNAVAILABLE",
+          "DB_UNAVAILABLE",
           "SHOPPING_UNAVAILABLE"
         ],
         "title": "ErrorCode",
@@ -10170,6 +10171,13 @@
       "status": 503,
       "meaning": "날씨 공급원이 모두 실패했고 캐시도 없음",
       "message": "날씨 정보를 가져오지 못했어요.",
+      "retryable": true
+    },
+    {
+      "code": "DB_UNAVAILABLE",
+      "status": 503,
+      "meaning": "DB 연결 실패 (5초 안에 연결을 얻지 못함)",
+      "message": "서버의 데이터베이스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
       "retryable": true
     },
     {

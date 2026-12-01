@@ -61,7 +61,10 @@ export default function MyPage() {
               {error}
             </p>
           )}
-          <Link className={styles.primary} href="/closet/add">
+          <Link className={styles.primary} href="/closet">
+            내 옷장
+          </Link>
+          <Link className={styles.secondary} href="/closet/add">
             옷 사진 올리기
           </Link>
           <button type="button" className={styles.secondary} onClick={logout} disabled={busy}>

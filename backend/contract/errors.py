@@ -58,6 +58,8 @@ CATALOG: dict[str, ErrorSpec] = {
                                 retryable=True),
     "WEATHER_UNAVAILABLE": ErrorSpec(503, "날씨 공급원이 모두 실패했고 캐시도 없음", "날씨 정보를 가져오지 못했어요.",
                                      retryable=True),
+    "DB_UNAVAILABLE": ErrorSpec(503, "DB 연결 실패 (5초 안에 연결을 얻지 못함)",
+                                "서버의 데이터베이스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", retryable=True),
     "SHOPPING_UNAVAILABLE": ErrorSpec(503, "쇼핑 검색 API 실패 (v2)", "상품을 불러오지 못했어요.", retryable=True),
 }
 
