@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { ApiError } from "@/lib/api";
+import { analyzeUpload, CATEGORY_LABEL, FIELD_LABEL, SUBCATEGORY_LABEL, type AnalyzeResult } from "@/lib/items";
 import { contentTypeOf, MAX_BYTES, MAX_FILES, putFile, type Ticket } from "@/lib/upload";
 import { useMe } from "@/lib/use-me";
 import screen from "../../screen.module.css";
 import styles from "./add.module.css";
 
 // SCR-210 촬영·업로드 (FR-WRD-01). 사진을 고르면 바로 올리고, 서버가 만든 WebP 썸네일을 보여 준다.
-// 자동 태깅(7일차)과 확인·저장 화면(SCR-211, 8일차)은 이어서 만든다.
+// 올라간 사진은 바로 자동 태깅(FR-WRD-02, 7일차)을 요청해 결과를 보여 준다. 확인·저장 화면(SCR-211)은 8일차.
 
 type Status = "waiting" | "uploading" | "done" | "failed";
+type Analysis = { state: "analyzing" } | { state: "done"; result: AnalyzeResult } | { state: "failed"; message: string; retryable: boolean };
 type Entry = {
   id: string;
   file: File;
@@ -22,6 +24,8 @@ type Entry = {
   thumbUrl: string | null;
   message: string | null;
   retryable: boolean;
+  uploadKey: string | null;
+  analysis: Analysis | null;
 };
 
 const STATUS_LABEL: Record<Status, string> = { waiting: "대기", uploading: "올리는 중", done: "완료", failed: "실패" };
@@ -55,9 +59,20 @@ export default function AddClothesPage() {
     await Promise.all(
       list.map(async (e, i) => {
         const r = await putFile(tickets[i], e.file, (ratio) => patch(e.id, { progress: ratio }));
-        patch(e.id, r.ok ? { status: "done", progress: 1, thumbUrl: r.thumbUrl } : { status: "failed", message: r.message, retryable: r.retryable });
+        if (!r.ok) {
+          patch(e.id, { status: "failed", message: r.message, retryable: r.retryable });
+          return;
+        }
+        patch(e.id, { status: "done", progress: 1, thumbUrl: r.thumbUrl, uploadKey: tickets[i].upload_key });
+        await analyze(e.id, tickets[i].upload_key); // 사진마다 따로, 동시에 분석한다
       }),
     );
+  }
+
+  async function analyze(id: string, uploadKey: string) {
+    patch(id, { analysis: { state: "analyzing" } });
+    const r = await analyzeUpload(uploadKey);
+    patch(id, { analysis: r.ok ? { state: "done", result: r.result } : { state: "failed", message: r.message, retryable: r.retryable } });
   }
 
   function onPick(files: FileList | null) {
@@ -88,6 +103,8 @@ export default function AddClothesPage() {
         thumbUrl: null,
         message: null,
         retryable: false,
+        uploadKey: null,
+        analysis: null,
       });
     }
     setNotice(messages.length ? messages.join(" ") : null);
@@ -183,16 +200,54 @@ export default function AddClothesPage() {
                   )}
                 </div>
                 {e.message && <p className={styles.msg}>{e.message}</p>}
+                {e.analysis && <AnalysisView analysis={e.analysis} onRetry={() => e.uploadKey && void analyze(e.id, e.uploadKey)} />}
               </li>
             ))}
           </ul>
           <p className={screen.muted}>
             {busy
               ? "올리는 중이에요. 화면을 닫지 말아 주세요."
-              : "올린 사진은 서버가 WebP 원본·화면용·썸네일로 바꿔 보관해요. 촬영 위치 같은 사진 정보(EXIF)는 지워요. 옷 정보 자동 인식과 저장은 다음 단계에서 이어져요."}
+              : "올린 사진은 서버가 WebP 원본·화면용·썸네일로 바꿔 보관해요. 촬영 위치 같은 사진 정보(EXIF)는 지워요. AI가 읽은 옷 정보는 다음 단계(확인·저장)에서 고칠 수 있어요."}
           </p>
         </section>
       )}
     </main>
+  );
+}
+
+function AnalysisView({ analysis, onRetry }: { analysis: Analysis; onRetry: () => void }) {
+  if (analysis.state === "analyzing") {
+    return (
+      <p className={styles.analyzing} aria-live="polite">
+        옷 정보를 읽는 중…
+      </p>
+    );
+  }
+  if (analysis.state === "failed") {
+    return (
+      <p className={styles.msg}>
+        {analysis.message}{" "}
+        {analysis.retryable && (
+          <button type="button" className={styles.link} onClick={onRetry}>
+            다시 읽기
+          </button>
+        )}
+      </p>
+    );
+  }
+  const r = analysis.result;
+  if (!r.is_clothing || !r.suggestion) return <p className={styles.msg}>옷을 찾지 못했어요. 옷이 잘 보이게 다시 찍어 주세요.</p>;
+  const s = r.suggestion;
+  return (
+    <div className={styles.tag}>
+      <strong className={styles.tagName}>{s.name}</strong>
+      <span className={styles.tagMeta}>
+        {CATEGORY_LABEL[s.category]} · {SUBCATEGORY_LABEL[s.subcategory]}
+        {r.warmth !== null && <> · 보온 {r.warmth}</>}
+      </span>
+      {r.needs_review.length > 0 && <span className={styles.review}>확인 필요: {r.needs_review.map((f) => FIELD_LABEL[f] ?? f).join(", ")}</span>}
+      {r.multiple_items && <span className={styles.review}>여러 벌이 보여요. 한 벌씩 찍으면 더 정확해요.</span>}
+      {r.possible_duplicates.length > 0 && <span className={styles.review}>이미 등록한 옷과 비슷해요: {r.possible_duplicates[0].name}</span>}
+    </div>
   );
 }

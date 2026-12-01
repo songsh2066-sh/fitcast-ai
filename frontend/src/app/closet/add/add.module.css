@@ -151,6 +151,34 @@
   word-break: keep-all;
 }
 
+.analyzing {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tag {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  word-break: keep-all;
+}
+
+.tagName {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.tagMeta {
+  color: var(--muted);
+}
+
+.review {
+  color: #8a5a00; /* 실밥색(--stitch)을 어둡게 해 흰 바탕 대비 4.5:1 이상 */
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress {
     transition: none;

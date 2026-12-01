@@ -38,10 +38,23 @@ class Settings(BaseSettings):
 
     # AI (서버 환경 변수에만 둔다. 7일차부터 사용)
     anthropic_api_key: SecretStr | None = None
+    # 계정(사람)에 묶인 키(sk-ant-usr-…)는 어느 워크스페이스로 쓸지 함께 보내야 한다.
+    # 워크스페이스 안에서 만든 키(sk-ant-api…)는 비워 둔다.
+    anthropic_workspace_id: str = ""
+    anthropic_base_url: str = "https://api.anthropic.com"
+    ai_timeout_seconds: float = 30.0
     chat_model: str = "claude-opus-5-5"
     tagging_model: str = "claude-haiku-5-5"
     tagging_review_model: str = "claude-sonnet-5-5"
+    # 첫 분석에서 종류(대분류·세부 종류) 신뢰도가 이 값보다 낮으면 재분석 모델로 한 번 더 본다 (7일차 평가로 정함)
+    tagging_review_threshold: float = 0.7
+    # 생각(thinking)의 양: low | medium | high. 태깅은 짧은 분류라 low로 두어 시간과 비용을 줄인다.
+    tagging_effort: str = "low"
     monthly_budget_usd: float = 30.0
+
+    @property
+    def ai_enabled(self) -> bool:
+        return self.anthropic_api_key is not None and bool(self.anthropic_api_key.get_secret_value().strip())
 
     @property
     def is_dev(self) -> bool:

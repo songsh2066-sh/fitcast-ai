@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 export default function Home() {
   return (
     <main className={styles.main}>
-      <p className={styles.eyebrow}>FitCast AI 개발 6일차</p>
+      <p className={styles.eyebrow}>FitCast AI 개발 7일차</p>
       <h1 className={styles.title}>추위를 타는 사람을 위한, 내 체감에 맞춰 배우는 날씨 코디</h1>
       <p className={styles.lead}>
         오늘 날씨와 내 옷장을 근거로 입을 옷을 골라 주는 대화형 AI 스타일리스트입니다. 지금은 개발 환경 연결과
